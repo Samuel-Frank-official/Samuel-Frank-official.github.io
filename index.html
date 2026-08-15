@@ -1,1 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samuel Frank</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
+  :root{
+    --bg: #050505;
+    --surface: #0c0c0d;
+    --line: #1d1d1f;
+    --text: #f1f1ee;
+    --muted: #8a8a8d;
+    --dim: #48484a;
+    --light: #e9e9e6;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  ::selection{ background:var(--light); color:var(--bg); }
+  a{ color:inherit; }
+  :focus-visible{ outline:2px solid var(--light); outline-offset:4px; }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  .display{ font-family:'Space Grotesk', sans-serif; }
+
+  .wrap{ max-width:900px; margin:0 auto; padding:0 32px; }
+
+  /* film grain, sits over the whole page */
+  .grain{
+    position:fixed;
+    inset:-100px;
+    z-index:200;
+    pointer-events:none;
+    opacity:0.05;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    padding:22px 32px;
+    display:flex; justify-content:space-between; align-items:center;
+    backdrop-filter:blur(10px);
+    background:rgba(5,5,5,0.65);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease;
+  }
+  nav.scrolled{ border-bottom-color:var(--line); }
+  .nav-id{ font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text); }
+  .nav-id span{ color:var(--dim); }
+  .nav-links{ display:flex; gap:20px; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.03em; text-transform:uppercase; }
+  .nav-links a{ text-decoration:none; color:var(--muted); transition:color .2s ease; white-space:nowrap; }
+  .nav-links a:hover{ color:var(--text); }
+  @media (max-width:760px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    overflow:hidden;
+  }
+
+  .dotfield{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:1;
+  }
+
+  .hero-fade{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:linear-gradient(180deg, rgba(5,5,5,0) 0%, rgba(5,5,5,0.15) 55%, var(--bg) 97%);
+  }
+
+  .hero-content{ position:relative; z-index:3; padding:0 32px 64px; }
+
+  .status-badge{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--muted);
+    border:1px solid var(--line);
+    background:rgba(12,12,13,0.6);
+    border-radius:999px;
+    padding:7px 14px 7px 10px;
+    margin-bottom:22px;
+  }
+  .pulse-dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--light);
+    animation:pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; box-shadow:0 0 0 0 rgba(241,241,238,0.35); }
+    50%{ opacity:0.5; box-shadow:0 0 0 5px rgba(241,241,238,0); }
+  }
+
+  h1.name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:clamp(46px, 8.6vw, 96px);
+    line-height:0.98;
+    letter-spacing:-0.015em;
+  }
+
+  .role{
+    margin-top:20px;
+    font-size:clamp(15px, 2vw, 18px);
+    color:var(--muted);
+    max-width:520px;
+    line-height:1.6;
+  }
+
+  .dashed-cta{
+    margin-top:34px;
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px; letter-spacing:0.03em;
+    color:var(--text);
+    text-decoration:none;
+    border:1px dashed var(--dim);
+    border-radius:999px;
+    padding:11px 10px 11px 18px;
+    transition:border-color .25s ease, background .25s ease;
+  }
+  .dashed-cta:hover{ border-color:var(--light); background:rgba(255,255,255,0.03); }
+  .dashed-cta-arrow{
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line);
+  }
+  .dashed-cta-arrow svg{ width:15px; height:15px; }
+
+  /* ---------- TRILINE ---------- */
+  .triline{
+    display:flex; align-items:center; justify-content:center; gap:18px;
+    padding:56px 32px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:clamp(13px,2vw,16px);
+    letter-spacing:0.02em;
+    color:var(--muted);
+    flex-wrap:wrap;
+    position:relative; z-index:3;
+  }
+  .triline .rule{ width:44px; height:1px; background:var(--line); }
+  .triline span:not(.rule){ color:var(--text); }
+  @media (max-width:520px){ .triline{ gap:10px; } .triline .rule{ width:22px; } }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:110px 0; border-top:1px solid var(--line); }
+  @media (max-width:640px){ section{ padding:72px 0; } }
+
+  .section-head{ display:flex; align-items:center; gap:14px; margin-bottom:44px; }
+  .section-num{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--dim);
+    border:1px solid var(--line); border-radius:999px; padding:5px 11px;
+  }
+  .section-title{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:14px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text);
+  }
+
+  .about-text{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:500;
+    font-size:clamp(20px, 2.6vw, 27px);
+    line-height:1.5;
+    max-width:740px;
+  }
+  .about-text strong{ font-weight:600; color:var(--light); }
+
+  /* infra terminal */
+  .terminal{ background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .terminal-bar{ display:flex; gap:7px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .terminal-bar span{ width:9px; height:9px; border-radius:50%; background:var(--line); }
+  .terminal-body{ padding:26px; font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.9; color:var(--muted); overflow-x:auto; }
+  .terminal-body .path{ color:var(--text); }
+  .terminal-body .comment{ color:var(--dim); }
+
+  /* build log */
+  .log{ margin-top:36px; display:flex; flex-direction:column; }
+  .log-item{ display:grid; grid-template-columns:16px 1fr; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); }
+  .log-item:last-child{ border-bottom:none; }
+  .log-marker{ padding-top:6px; }
+  .log-marker span{ display:block; width:6px; height:6px; border-radius:50%; background:var(--dim); }
+  .log-text{ font-size:15px; color:var(--muted); line-height:1.6; }
+  .log-text strong{ color:var(--text); font-weight:500; }
+
+  /* focus grid */
+  .focus-grid{ display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  @media (max-width:640px){ .focus-grid{ grid-template-columns:1fr; } }
+  .focus-item{ padding:30px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transition:background .25s ease; }
+  .focus-item:nth-child(2n){ border-right:none; }
+  .focus-item:nth-last-child(-n+2){ border-bottom:none; }
+  @media (max-width:640px){
+    .focus-item{ border-right:none !important; }
+    .focus-item:last-child{ border-bottom:none; }
+  }
+  .focus-item:hover{ background:var(--surface); }
+  .focus-tag{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); margin-bottom:12px; }
+  .focus-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:18px; margin-bottom:9px; }
+  .focus-desc{ font-size:14.5px; color:var(--muted); line-height:1.6; }
+
+  /* beyond the terminal */
+  .interests-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  @media (max-width:640px){ .interests-row{ grid-template-columns:1fr; } }
+  .interest-cell{ background:var(--bg); padding:26px 22px; transition:background .25s ease; }
+  .interest-cell:hover{ background:var(--surface); }
+  .interest-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15.5px; margin-bottom:8px; }
+  .interest-desc{ font-size:13.5px; color:var(--muted); line-height:1.55; }
+
+  /* intelligence */
+  .direction{ display:grid; grid-template-columns:1fr 1.4fr; gap:48px; align-items:start; }
+  @media (max-width:720px){ .direction{ grid-template-columns:1fr; } }
+  .direction-label{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--dim); line-height:1.7; }
+  .direction-text{ font-family:'Space Grotesk', sans-serif; font-weight:500; font-size:clamp(19px, 2.3vw, 24px); line-height:1.55; }
+  .direction-text .accent{ color:var(--light); font-weight:600; }
+  .direction-text .sub{ display:block; margin-top:18px; font-family:'Inter', sans-serif; font-weight:400; font-size:0.62em; color:var(--muted); line-height:1.6; }
+
+  /* now list */
+  .now-list{ list-style:none; display:flex; flex-direction:column; }
+  .now-item{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:19px 0; border-bottom:1px solid var(--line); font-size:15.5px; }
+  .now-item:last-child{ border-bottom:none; }
+  .now-item .status{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); letter-spacing:0.04em; text-transform:uppercase; white-space:nowrap; }
+
+  /* footer */
+  footer{ padding:80px 0 44px; border-top:1px solid var(--line); }
+  .footer-top{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; margin-bottom:56px; }
+  .footer-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 5vw, 48px); letter-spacing:-0.015em; }
+  .footer-cta{ display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+  .footer-bottom{ display:flex; justify-content:space-between; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); flex-wrap:wrap; gap:8px; }
+
+  .reveal{ opacity:0; transform:translateY(16px); filter:blur(5px); transition:opacity .8s ease, transform .8s ease, filter .8s ease; }
+  .reveal.in{ opacity:1; transform:none; filter:blur(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; filter:none; transition:none; }
+    .pulse-dot{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<nav id="nav">
+  <div class="nav-id">SF<span>_2026</span></div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#infra">Infra</a>
+    <a href="#focus">Focus</a>
+    <a href="#intelligence">Intelligence</a>
+    <a href="#now">Now</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <canvas class="dotfield" id="dotfield"></canvas>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <div class="status-badge"><span class="pulse-dot"></span>Actively building</div>
+    <h1 class="name">Samuel<br>Frank</h1>
+    <p class="role">IT Systems Engineering apprentice, building self-hosted infrastructure that gets a little more capable every month than it was the one before.</p>
+    <a href="#about" class="dashed-cta">
+      View the stack
+      <span class="dashed-cta-arrow">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
+  </div>
+</section>
+
+<div class="triline" aria-hidden="true">
+  <span>Learn</span><span class="rule"></span><span>Build</span><span class="rule"></span><span>Understand</span>
+</div>
+
+<div class="wrap">
+
+  <section id="about">
+    <div class="section-head">
+      <span class="section-num mono">01</span>
+      <span class="section-title">About</span>
+    </div>
+    <p class="about-text reveal">
+      I'm an <strong>IT Systems Engineering apprentice</strong>, working daily helpdesk and infrastructure at a logistics company. Outside of that I run a <strong>Proxmox homelab</strong> I treat as an ongoing engineering project, not a hobby that stays finished. Most of what I know, I taught myself first and formalized second.
+    </p>
+  </section>
+
+  <section id="infra">
+    <div class="section-head">
+      <span class="section-num mono">02</span>
+      <span class="section-title">Infrastructure</span>
+    </div>
+    <div class="terminal reveal">
+      <div class="terminal-bar"><span></span><span></span><span></span></div>
+      <div class="terminal-body">
+<div><span class="comment">~/homelab$</span> tree -L 1</div>
+<div>├── <span class="path">home-assistant/</span>   <span class="comment"># smart home, Deye solar inverter integration</span></div>
+<div>├── <span class="path">pi-hole-v6/</span>        <span class="comment"># network-wide DNS filtering, custom blocklists</span></div>
+<div>├── <span class="path">nextcloud/</span>         <span class="comment"># self-hosted storage</span></div>
+<div>├── <span class="path">immich/</span>             <span class="comment"># photo management</span></div>
+<div>└── <span class="path">tailscale/</span>          <span class="comment"># remote access via subnet routing</span></div>
+      </div>
+    </div>
+
+    <div class="log reveal">
+      <div class="log-item">
+        <div class="log-marker"><span></span></div>
+        <div class="log-text">Automated <strong>apt updates across every LXC container</strong> using systemd timers, no more manual patching per node.</div>
+      </div>
+      <div class="log-item">
+        <div class="log-marker"><span></span></div>
+        <div class="log-text">Integrated a <strong>Deye hybrid solar inverter</strong> into Home Assistant through the Solarman integration.</div>
+      </div>
+      <div class="log-item">
+        <div class="log-marker"><span></span></div>
+        <div class="log-text">Set up <strong>Tailscale subnet routing</strong> for remote access without opening a single port.</div>
+      </div>
+      <div class="log-item">
+        <div class="log-marker"><span></span></div>
+        <div class="log-text">Configured <strong>Pi-hole v6</strong> with custom blocklists and DoH-bypass rules.</div>
+      </div>
+      <div class="log-item">
+        <div class="log-marker"><span></span></div>
+        <div class="log-text">Gave every service its own name under a local <strong>.frank</strong> DNS convention.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="focus">
+    <div class="section-head">
+      <span class="section-num mono">03</span>
+      <span class="section-title">Focus Areas</span>
+    </div>
+    <div class="focus-grid reveal">
+      <div class="focus-item">
+        <div class="focus-tag mono">01</div>
+        <div class="focus-title">Networking &amp; Infrastructure</div>
+        <div class="focus-desc">Subnetting, VLANs, self-hosted services, remote access design.</div>
+      </div>
+      <div class="focus-item">
+        <div class="focus-tag mono">02</div>
+        <div class="focus-title">Embedded Systems</div>
+        <div class="focus-desc">Arduino, sensor integration, hardware-software interfacing.</div>
+      </div>
+      <div class="focus-item">
+        <div class="focus-tag mono">03</div>
+        <div class="focus-title">Automation &amp; Scripting</div>
+        <div class="focus-desc">Python, systemd timers, workflow automation across services.</div>
+      </div>
+      <div class="focus-item">
+        <div class="focus-tag mono">04</div>
+        <div class="focus-title">Machine Learning</div>
+        <div class="focus-desc">Studying model architecture and transformers, working toward building my own.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="beyond">
+    <div class="section-head">
+      <span class="section-num mono">04</span>
+      <span class="section-title">Beyond the Terminal</span>
+    </div>
+    <div class="interests-row reveal">
+      <div class="interest-cell">
+        <div class="interest-title">Calisthenics</div>
+        <div class="interest-desc">Building strength at home, working through the fundamentals.</div>
+      </div>
+      <div class="interest-cell">
+        <div class="interest-title">3D Printing</div>
+        <div class="interest-desc">Creality Ender S1 Pro. Mostly functional prints and Gridfinity.</div>
+      </div>
+      <div class="interest-cell">
+        <div class="interest-title">Electronics</div>
+        <div class="interest-desc">Arduino builds, currently a solar-tracking system on a Mega 2560.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="intelligence">
+    <div class="section-head">
+      <span class="section-num mono">05</span>
+      <span class="section-title">Intelligence</span>
+    </div>
+    <div class="direction reveal">
+      <div class="direction-label mono">// every complex<br>// system starts<br>// as one node</div>
+      <p class="direction-text">
+        <span class="accent">AI is what pulls me in the most right now.</span> I'm working through how models actually function, not just how to use them, with the long-term goal of building my own. It's the direction I want my career to move toward.
+        <span class="sub">Claude is my daily driver for it, reading, testing ideas, and actually digging into how the internals work instead of just calling an API.</span>
+      </p>
+    </div>
+  </section>
+
+  <section id="now">
+    <div class="section-head">
+      <span class="section-num mono">06</span>
+      <span class="section-title">Currently Learning</span>
+    </div>
+    <ul class="now-list reveal">
+      <li class="now-item"><span>CS50 — Introduction to Programming with Python</span><span class="status mono">In progress</span></li>
+      <li class="now-item"><span>Networking fundamentals, as part of formal apprenticeship training</span><span class="status mono">Ongoing</span></li>
+      <li class="now-item"><span>Planning further certifications</span><span class="status mono">Upcoming</span></li>
+    </ul>
+  </section>
+
+</div>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-title">Let's<br>talk.</div>
+      <div class="footer-cta">
+        <a href="https://github.com/Samuel-Frank-official" target="_blank" rel="noopener" class="dashed-cta">
+          GitHub
+          <span class="dashed-cta-arrow">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+        </a>
+        <a href="https://github.com/Samuel-Frank-official/Samuel-Frank-official.github.io" target="_blank" rel="noopener" class="mono" style="font-size:12px;color:var(--dim);text-decoration:none;">View this page's source ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Samuel Frank — IT Systems Engineering</span>
+      <span>Building infrastructure, one container at a time.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 20); });
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // reveal on scroll
+  if(!reduceMotion){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+
+  // ---- full-hero halftone dot field, echoing the profile portrait ----
+  // Optimized: fixed dot budget regardless of screen size, dots pre-baked
+  // into a typed array once per resize, draws batched into a handful of
+  // fill() calls instead of one per dot, and the loop fully stops when the
+  // hero is off-screen or the tab is in the background.
+  const canvas = document.getElementById('dotfield');
+  const ctx = canvas.getContext('2d');
+  const hero = document.querySelector('.hero');
+
+  let w = 0, h = 0;
+  let dots = null;      // flat [px, py, base, px, py, base, ...]
+  let dotCount = 0;
+
+  let mouseX = -9999, mouseY = -9999;
+  let easedX = -9999, easedY = -9999;
+  let t = 0;
+  let lastTime = performance.now();
+  let heroVisible = true;
+  let pageVisible = true;
+  let loopRunning = false;
+
+  function buildDots(){
+    const targetCount = window.innerWidth < 640 ? 1200 : 2400;
+    const spacing = Math.max(15, Math.min(30, Math.sqrt((w * h) / targetCount)));
+    const cols = Math.ceil(w / spacing) + 1;
+    const rows = Math.ceil(h / spacing) + 1;
+
+    const cx = w * 0.5, cy = h * 0.46;
+    const maxDist = Math.hypot(w, h) * 0.62;
+
+    dots = new Float32Array(cols * rows * 3);
+    dotCount = 0;
+
+    for(let y = 0; y < rows; y++){
+      for(let x = 0; x < cols; x++){
+        const px = x * spacing + (y % 2 === 0 ? 0 : spacing / 2);
+        const py = y * spacing;
+        const dist = Math.hypot(px - cx, py - cy);
+        const v = 1 - Math.pow(Math.min(dist / maxDist, 1), 1.5);
+
+        const i = dotCount * 3;
+        dots[i] = px;
+        dots[i + 1] = py;
+        dots[i + 2] = 0.32 + 0.68 * v; // base brightness, precomputed
+        dotCount++;
+      }
+    }
+  }
+
+  let resizeTimer;
+  function resize(){
+    w = canvas.width = hero.offsetWidth;
+    h = canvas.height = hero.offsetHeight;
+    buildDots();
+  }
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
+  });
+  resize();
+
+  hero.addEventListener('mousemove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+  }, { passive: true });
+  hero.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
+
+  // only spend cycles on this while it's actually visible
+  new IntersectionObserver((entries) => {
+    heroVisible = entries[0].isIntersecting;
+    if(heroVisible) startLoop();
+  }, { threshold: 0 }).observe(hero);
+
+  document.addEventListener('visibilitychange', () => {
+    pageVisible = !document.hidden;
+    if(pageVisible) startLoop();
+  });
+
+  const REACH = 150, REACH_SQ = REACH * REACH;
+  const BUCKETS = 6;
+  const buckets = Array.from({ length: BUCKETS }, () => []);
+
+  function draw(now){
+    if(!heroVisible || !pageVisible){ loopRunning = false; return; }
+
+    const dt = Math.min(now - lastTime, 50);
+    lastTime = now;
+    if(!reduceMotion) t += dt * 0.0009;
+
+    ctx.clearRect(0, 0, w, h);
+
+    if(easedX > -1000){
+      const glow = ctx.createRadialGradient(easedX, easedY, 0, easedX, easedY, 240);
+      glow.addColorStop(0, 'rgba(233,233,230,0.10)');
+      glow.addColorStop(1, 'rgba(233,233,230,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    for(let b = 0; b < BUCKETS; b++) buckets[b].length = 0;
+
+    for(let i = 0; i < dotCount; i++){
+      const o = i * 3;
+      const px = dots[o], py = dots[o + 1], base = dots[o + 2];
+
+      const shimmer = 0.55 + 0.45 * Math.sin(px * 0.02 + py * 0.02 + t);
+      let radius = 0.9 * base * shimmer;
+
+      const ddx = px - easedX, ddy = py - easedY;
+      const dsq = ddx * ddx + ddy * ddy;
+      if(dsq < REACH_SQ){
+        radius += (1 - Math.sqrt(dsq) / REACH) * 2.4;
+      }
+
+      if(radius < 0.18) continue;
+      radius = radius < 3 ? radius : 3;
+      const bi = radius >= 3.2 ? BUCKETS - 1 : Math.min(BUCKETS - 1, (radius / 3.2 * BUCKETS) | 0);
+      buckets[bi].push(px, py, radius);
+    }
+
+    for(let b = 0; b < BUCKETS; b++){
+      const arr = buckets[b];
+      if(arr.length === 0) continue;
+      const midRadius = ((b + 0.5) / BUCKETS) * 3.2;
+      const alpha = Math.min(0.85, 0.16 + midRadius * 0.3);
+      ctx.fillStyle = `rgba(233,233,230,${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      for(let i = 0; i < arr.length; i += 3){
+        ctx.moveTo(arr[i] + arr[i + 2], arr[i + 1]);
+        ctx.arc(arr[i], arr[i + 1], arr[i + 2], 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    easedX += (mouseX - easedX) * 0.08;
+    easedY += (mouseY - easedY) * 0.08;
+
+    if(!reduceMotion){
+      requestAnimationFrame(draw);
+    } else {
+      loopRunning = false;
+    }
+  }
+
+  function startLoop(){
+    if(loopRunning) return;
+    loopRunning = true;
+    lastTime = performance.now();
+    requestAnimationFrame(draw);
+  }
+
+  startLoop();
+</script>
+
+</body>
+</html>
