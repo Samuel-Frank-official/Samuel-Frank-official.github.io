@@ -2,618 +2,174 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Samuel Frank</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
-  :root{
-    --bg: #050505;
-    --surface: #0c0c0d;
-    --line: #1d1d1f;
-    --text: #f1f1ee;
-    --muted: #8a8a8d;
-    --dim: #48484a;
-    --light: #e9e9e6;
-  }
-
-  *{ margin:0; padding:0; box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-
-  body{
-    background:var(--bg);
-    color:var(--text);
-    font-family:'Inter', sans-serif;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-    position:relative;
-  }
-
-  ::selection{ background:var(--light); color:var(--bg); }
-  a{ color:inherit; }
-  :focus-visible{ outline:2px solid var(--light); outline-offset:4px; }
-
-  .mono{ font-family:'JetBrains Mono', monospace; }
-  .display{ font-family:'Space Grotesk', sans-serif; }
-
-  .wrap{ max-width:900px; margin:0 auto; padding:0 32px; }
-
-  /* film grain, sits over the whole page */
-  .grain{
-    position:fixed;
-    inset:-100px;
-    z-index:200;
-    pointer-events:none;
-    opacity:0.05;
-    mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* ---------- NAV ---------- */
-  nav{
-    position:fixed; top:0; left:0; right:0; z-index:100;
-    padding:22px 32px;
-    display:flex; justify-content:space-between; align-items:center;
-    backdrop-filter:blur(10px);
-    background:rgba(5,5,5,0.65);
-    border-bottom:1px solid transparent;
-    transition:border-color .3s ease;
-  }
-  nav.scrolled{ border-bottom-color:var(--line); }
-  .nav-id{ font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text); }
-  .nav-id span{ color:var(--dim); }
-  .nav-links{ display:flex; gap:20px; font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.03em; text-transform:uppercase; }
-  .nav-links a{ text-decoration:none; color:var(--muted); transition:color .2s ease; white-space:nowrap; }
-  .nav-links a:hover{ color:var(--text); }
-  @media (max-width:760px){ .nav-links{ display:none; } }
-
-  /* ---------- HERO ---------- */
-  .hero{
-    position:relative;
-    min-height:100svh;
-    display:flex; flex-direction:column; justify-content:flex-end;
-    overflow:hidden;
-  }
-
-  .dotfield{
-    position:absolute;
-    inset:0;
-    width:100%;
-    height:100%;
-    z-index:1;
-  }
-
-  .hero-fade{
-    position:absolute; inset:0; z-index:2; pointer-events:none;
-    background:linear-gradient(180deg, rgba(5,5,5,0) 0%, rgba(5,5,5,0.15) 55%, var(--bg) 97%);
-  }
-
-  .hero-content{ position:relative; z-index:3; padding:0 32px 64px; }
-
-  .status-badge{
-    display:inline-flex; align-items:center; gap:9px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase;
-    color:var(--muted);
-    border:1px solid var(--line);
-    background:rgba(12,12,13,0.6);
-    border-radius:999px;
-    padding:7px 14px 7px 10px;
-    margin-bottom:22px;
-  }
-  .pulse-dot{
-    width:7px; height:7px; border-radius:50%;
-    background:var(--light);
-    animation:pulse 2.4s ease-in-out infinite;
-  }
-  @keyframes pulse{
-    0%,100%{ opacity:1; box-shadow:0 0 0 0 rgba(241,241,238,0.35); }
-    50%{ opacity:0.5; box-shadow:0 0 0 5px rgba(241,241,238,0); }
-  }
-
-  h1.name{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:600;
-    font-size:clamp(46px, 8.6vw, 96px);
-    line-height:0.98;
-    letter-spacing:-0.015em;
-  }
-
-  .role{
-    margin-top:20px;
-    font-size:clamp(15px, 2vw, 18px);
-    color:var(--muted);
-    max-width:520px;
-    line-height:1.6;
-  }
-
-  .dashed-cta{
-    margin-top:34px;
-    display:inline-flex; align-items:center; gap:10px;
-    font-family:'JetBrains Mono', monospace;
-    font-size:12.5px; letter-spacing:0.03em;
-    color:var(--text);
-    text-decoration:none;
-    border:1px dashed var(--dim);
-    border-radius:999px;
-    padding:11px 10px 11px 18px;
-    transition:border-color .25s ease, background .25s ease;
-  }
-  .dashed-cta:hover{ border-color:var(--light); background:rgba(255,255,255,0.03); }
-  .dashed-cta-arrow{
-    width:26px; height:26px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    border:1px solid var(--line);
-  }
-  .dashed-cta-arrow svg{ width:15px; height:15px; }
-
-  /* ---------- TRILINE ---------- */
-  .triline{
-    display:flex; align-items:center; justify-content:center; gap:18px;
-    padding:56px 32px;
-    font-family:'Space Grotesk', sans-serif;
-    font-size:clamp(13px,2vw,16px);
-    letter-spacing:0.02em;
-    color:var(--muted);
-    flex-wrap:wrap;
-    position:relative; z-index:3;
-  }
-  .triline .rule{ width:44px; height:1px; background:var(--line); }
-  .triline span:not(.rule){ color:var(--text); }
-  @media (max-width:520px){ .triline{ gap:10px; } .triline .rule{ width:22px; } }
-
-  /* ---------- SECTIONS ---------- */
-  section{ padding:110px 0; border-top:1px solid var(--line); }
-  @media (max-width:640px){ section{ padding:72px 0; } }
-
-  .section-head{ display:flex; align-items:center; gap:14px; margin-bottom:44px; }
-  .section-num{
-    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--dim);
-    border:1px solid var(--line); border-radius:999px; padding:5px 11px;
-  }
-  .section-title{
-    font-family:'Space Grotesk', sans-serif; font-weight:600;
-    font-size:14px; letter-spacing:0.06em; text-transform:uppercase; color:var(--text);
-  }
-
-  .about-text{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:500;
-    font-size:clamp(20px, 2.6vw, 27px);
-    line-height:1.5;
-    max-width:740px;
-  }
-  .about-text strong{ font-weight:600; color:var(--light); }
-
-  /* infra terminal */
-  .terminal{ background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  .terminal-bar{ display:flex; gap:7px; padding:12px 16px; border-bottom:1px solid var(--line); }
-  .terminal-bar span{ width:9px; height:9px; border-radius:50%; background:var(--line); }
-  .terminal-body{ padding:26px; font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.9; color:var(--muted); overflow-x:auto; }
-  .terminal-body .path{ color:var(--text); }
-  .terminal-body .comment{ color:var(--dim); }
-
-  /* build log */
-  .log{ margin-top:36px; display:flex; flex-direction:column; }
-  .log-item{ display:grid; grid-template-columns:16px 1fr; gap:16px; padding:18px 0; border-bottom:1px solid var(--line); }
-  .log-item:last-child{ border-bottom:none; }
-  .log-marker{ padding-top:6px; }
-  .log-marker span{ display:block; width:6px; height:6px; border-radius:50%; background:var(--dim); }
-  .log-text{ font-size:15px; color:var(--muted); line-height:1.6; }
-  .log-text strong{ color:var(--text); font-weight:500; }
-
-  /* focus grid */
-  .focus-grid{ display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  @media (max-width:640px){ .focus-grid{ grid-template-columns:1fr; } }
-  .focus-item{ padding:30px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); transition:background .25s ease; }
-  .focus-item:nth-child(2n){ border-right:none; }
-  .focus-item:nth-last-child(-n+2){ border-bottom:none; }
-  @media (max-width:640px){
-    .focus-item{ border-right:none !important; }
-    .focus-item:last-child{ border-bottom:none; }
-  }
-  .focus-item:hover{ background:var(--surface); }
-  .focus-tag{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); margin-bottom:12px; }
-  .focus-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:18px; margin-bottom:9px; }
-  .focus-desc{ font-size:14.5px; color:var(--muted); line-height:1.6; }
-
-  /* beyond the terminal */
-  .interests-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  @media (max-width:640px){ .interests-row{ grid-template-columns:1fr; } }
-  .interest-cell{ background:var(--bg); padding:26px 22px; transition:background .25s ease; }
-  .interest-cell:hover{ background:var(--surface); }
-  .interest-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15.5px; margin-bottom:8px; }
-  .interest-desc{ font-size:13.5px; color:var(--muted); line-height:1.55; }
-
-  /* intelligence */
-  .direction{ display:grid; grid-template-columns:1fr 1.4fr; gap:48px; align-items:start; }
-  @media (max-width:720px){ .direction{ grid-template-columns:1fr; } }
-  .direction-label{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--dim); line-height:1.7; }
-  .direction-text{ font-family:'Space Grotesk', sans-serif; font-weight:500; font-size:clamp(19px, 2.3vw, 24px); line-height:1.55; }
-  .direction-text .accent{ color:var(--light); font-weight:600; }
-  .direction-text .sub{ display:block; margin-top:18px; font-family:'Inter', sans-serif; font-weight:400; font-size:0.62em; color:var(--muted); line-height:1.6; }
-
-  /* now list */
-  .now-list{ list-style:none; display:flex; flex-direction:column; }
-  .now-item{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding:19px 0; border-bottom:1px solid var(--line); font-size:15.5px; }
-  .now-item:last-child{ border-bottom:none; }
-  .now-item .status{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); letter-spacing:0.04em; text-transform:uppercase; white-space:nowrap; }
-
-  /* footer */
-  footer{ padding:80px 0 44px; border-top:1px solid var(--line); }
-  .footer-top{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; margin-bottom:56px; }
-  .footer-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 5vw, 48px); letter-spacing:-0.015em; }
-  .footer-cta{ display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
-  .footer-bottom{ display:flex; justify-content:space-between; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--dim); flex-wrap:wrap; gap:8px; }
-
-  .reveal{ opacity:0; transform:translateY(16px); filter:blur(5px); transition:opacity .8s ease, transform .8s ease, filter .8s ease; }
-  .reveal.in{ opacity:1; transform:none; filter:blur(0); }
-
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    .reveal{ opacity:1; transform:none; filter:none; transition:none; }
-    .pulse-dot{ animation:none; }
-  }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samuel Frank, IT systems apprentice in Austria</title>
+<meta name="description" content="Projects by Samuel Frank in a house you can play with: solar tracker, sunrise alarm clock, space dashboard, homelab and AI agents.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="canonical" href="https://samuel-frank-official.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Samuel Frank">
+<meta property="og:description" content="A house you can play with: solar tracker, sunrise alarm clock, homelab and 17 AI agents.">
+<meta property="og:url" content="https://samuel-frank-official.github.io/">
+<meta property="og:image" content="https://samuel-frank-official.github.io/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0A0A'/%3E%3Cg fill='%23F4F4F2'%3E%3Ccircle cx='10' cy='10' r='4'/%3E%3Ccircle cx='21' cy='10' r='3'/%3E%3Ccircle cx='10' cy='21' r='3'/%3E%3Ccircle cx='21' cy='21' r='1.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+<a class="skip quiet" href="#projects" data-de="Zu den Projekten">Skip to projects</a>
+<div class="page">
+  <nav class="bar" aria-label="Main">
+    <a class="brand" href="#top">Samuel Frank</a>
+    <a href="#projects" data-de="Projekte">Projects</a><a href="#homelab">Homelab</a><a href="#agents" data-de="Agenten">Agents</a><a href="#about" data-de="Über mich">About</a>
+    <button id="lang" type="button" lang="de">Deutsch</button>
+  </nav>
 
-<div class="grain" aria-hidden="true"></div>
-
-<nav id="nav">
-  <div class="nav-id">SF<span>_2026</span></div>
-  <div class="nav-links">
-    <a href="#about">About</a>
-    <a href="#infra">Infra</a>
-    <a href="#focus">Focus</a>
-    <a href="#intelligence">Intelligence</a>
-    <a href="#now">Now</a>
-    <a href="#contact">Contact</a>
-  </div>
-</nav>
-
-<section class="hero" id="top">
-  <canvas class="dotfield" id="dotfield"></canvas>
-  <div class="hero-fade"></div>
-  <div class="hero-content">
-    <div class="status-badge"><span class="pulse-dot"></span>Actively building</div>
-    <h1 class="name">Samuel<br>Frank</h1>
-    <p class="role">IT Systems Engineering apprentice, building self-hosted infrastructure that gets a little more capable every month than it was the one before.</p>
-    <a href="#about" class="dashed-cta">
-      View the stack
-      <span class="dashed-cta-arrow">
-        <svg viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
-  </div>
-</section>
-
-<div class="triline" aria-hidden="true">
-  <span>Learn</span><span class="rule"></span><span>Build</span><span class="rule"></span><span>Understand</span>
-</div>
-
-<div class="wrap">
-
-  <section id="about">
-    <div class="section-head">
-      <span class="section-num mono">01</span>
-      <span class="section-title">About</span>
+  <header class="hero" id="top">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <h1 class="hero-title" data-de="&lt;span class=&quot;name&quot;&gt;Samuel Frank&lt;/span&gt; &lt;em&gt;&lt;span&gt;hält das &lt;i class=&quot;sr&quot;&gt;Haus&lt;/i&gt;&lt;/span&gt; &lt;span&gt;am Laufen&lt;/span&gt;&lt;/em&gt;"><span class="name">Samuel Frank</span> <em><span>keeps the</span> <span>lights on</span></em></h1>
+    <div class="stage" id="stage">
+      <img src="img/house.webp" width="1836" height="1037" alt="A house cut open like a model, with solar panels in the garden, a kitchen wheel, a sunrise alarm clock, a 3D printer and a server in the cellar" data-de-alt="Ein aufgeschnittenes Haus wie ein Modell, mit Solarpaneelen im Garten, einem Rad in der Küche, einem Lichtwecker, einem 3D-Drucker und einem Server im Keller">
+      <canvas id="house" aria-hidden="true"></canvas>
+      <a href="#tracker" data-spot="tracker" aria-label="Solar tracker"></a><a href="#ephemeris" data-spot="ephemeris" aria-label="Ephemeris, space dashboard"></a><a href="#alarm" data-spot="alarm" aria-label="Sunrise alarm clock"></a><a href="#agents" data-spot="agents" aria-label="AI agents"></a><a href="#essens-hub" data-spot="wheel" aria-label="Essens-Hub, the dish wheel"></a><a href="#homelab" data-spot="homelab" aria-label="Homelab"></a>
     </div>
-    <p class="about-text reveal">
-      I'm an <strong>IT Systems Engineering apprentice</strong>, working daily helpdesk and infrastructure at a logistics company. Outside of that I run a <strong>Proxmox homelab</strong> I treat as an ongoing engineering project, not a hobby that stays finished. Most of what I know, I taught myself first and formalized second.
-    </p>
-  </section>
-
-  <section id="infra">
-    <div class="section-head">
-      <span class="section-num mono">02</span>
-      <span class="section-title">Infrastructure</span>
+    <div class="grab" id="grab" aria-hidden="true"></div>
+    <div class="say">
+      <p class="lead now" id="now"></p>
+      <p class="action"><a class="pill" href="#projects" data-de="Projekte ansehen">See the projects</a><a class="round" href="#projects" tabindex="-1" aria-hidden="true">→</a></p>
     </div>
-    <div class="terminal reveal">
-      <div class="terminal-bar"><span></span><span></span><span></span></div>
-      <div class="terminal-body">
-<div><span class="comment">~/homelab$</span> tree -L 1</div>
-<div>├── <span class="path">home-assistant/</span>   <span class="comment"># smart home, Deye solar inverter integration</span></div>
-<div>├── <span class="path">pi-hole-v6/</span>        <span class="comment"># network-wide DNS filtering, custom blocklists</span></div>
-<div>├── <span class="path">nextcloud/</span>         <span class="comment"># self-hosted storage</span></div>
-<div>├── <span class="path">immich/</span>             <span class="comment"># photo management</span></div>
-<div>└── <span class="path">tailscale/</span>          <span class="comment"># remote access via subnet routing</span></div>
-      </div>
+    <div class="when">
+      <p class="intro" data-de="Lehrling in IT-Systemtechnik in Österreich. Meine Projekte laufen in einem echten Haus. Zieh an der Sonne.">IT systems apprentice in Austria. My projects run in a real house. Pull the sun across the sky.</p>
+      <div class="clock"><button class="quiet" type="button" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go-on" d="M5 3.2v9.6L13 8z"/><path class="go-back" d="M4.2 4.6A5.2 5.2 0 1 1 2.8 8M4.4 1.6v3.2h3.2"/></svg></button><output class="value" id="hourOut" for="hour"></output><input id="hour" type="range" min="0" max="1439" step="1" value="720"></div>
     </div>
+  </header>
 
-    <div class="log reveal">
-      <div class="log-item">
-        <div class="log-marker"><span></span></div>
-        <div class="log-text">Automated <strong>apt updates across every LXC container</strong> using systemd timers, no more manual patching per node.</div>
+  <main>
+  <section id="projects">
+    <h2 class="giant" style="--len:8" data-de="Projekte">Projects</h2>
+    <div class="lead-bar"><p class="lead" data-de="Sechs Dinge, die ich für zu Hause gebaut habe, &lt;b&gt;und die meisten laufen gerade&lt;/b&gt;">Six things I built for my own home, <b>and most of them are running right now</b></p></div>
+    <article class="feature" id="tracker">
+      <div class="render"><canvas id="board" role="img" aria-label="The Arduino of the solar tracker with its power supply and USB cable" data-de-label="Der Arduino der Solarnachführung mit Netzteil und USB-Kabel"></canvas></div>
+      <div class="text">
+        <h3 data-de="Solar&amp;shy;nachführung">Solar tracker</h3>
+        <p class="lead" id="plugNote" aria-live="polite"></p>
+        <p class="volts"><output class="value" id="volts"></output><span class="label" data-de="am Board">at the board</span></p>
+        <div class="choices" id="plugStates" role="group" aria-label="Power supply"><button class="quiet" type="button" aria-pressed="true" data-de="Laptop dran">Laptop plugged in</button><button class="quiet" type="button" aria-pressed="false" data-de="Laptop weg">Laptop unplugged</button><button class="quiet" type="button" aria-pressed="false" data-de="Stärkeres Netzteil">Stronger supply</button></div>
+        <p class="soft" data-de="Paneele, die der Sonne von Ost nach West folgen und nachts zurückfahren. Die Anlage lief nur, solange mein Laptop angesteckt war, also hatte ich die Software im Verdacht. Dann habe ich die Versorgung gemessen. Heute läuft die fünfte Version der Firmware, und ihre Logik besteht am PC über 400 Prüfungen, bevor sie an den Motor darf.">Panels that turn from east to west with the sun and go back at night. It only ran while my laptop was plugged in, so I suspected the software. Then I measured the supply. Today the fifth version of the firmware runs on it, and its logic passes more than 400 checks on a PC before it goes near the motor.</p>
+        <p class="label">Arduino, C++, MQTT</p>
       </div>
-      <div class="log-item">
-        <div class="log-marker"><span></span></div>
-        <div class="log-text">Integrated a <strong>Deye hybrid solar inverter</strong> into Home Assistant through the Solarman integration.</div>
+    </article>
+    <article class="feature flip" id="alarm">
+      <div class="render"><canvas id="lamp" role="img" aria-label="The alarm clock with a black base and a glowing white shade" data-de-label="Der Lichtwecker mit schwarzem Sockel und leuchtendem weißem Schirm"></canvas></div>
+      <div class="text">
+        <h3 data-de="Lichtwecker">Sunrise alarm clock</h3>
+        <p class="lead" data-de="In 30 Minuten von Dunkelrot zu Warmweiß, &lt;b&gt;auch wenn das WLAN weg ist&lt;/b&gt;">From dark red to warm white in 30 minutes, <b>even when the Wi-Fi is down</b></p>
+        <div class="clock"><output class="value" id="riseOut" for="rise"></output><input id="rise" type="range" min="0" max="30" step="0.5" value="17" aria-label="Minutes into the sunrise"></div>
+        <p class="soft" data-de="Danach spielt er Vogelstimmen oder Regen. Musik streamen kann er auch, und da hat er gestottert. Mit MP3 statt FLAC reicht der Puffer mindestens 15 statt etwa 6 Sekunden. Die eigentliche Ursache ist das schwache WLAN, also ist als Nächstes das Netzwerk dran.">After that it plays birdsong or rain. It can stream music too, and there it stuttered. MP3 instead of FLAC stretched the buffer from about 6 seconds to at least 15. The real cause is weak Wi-Fi, so the network is next.</p>
+        <p class="label">ESP32-S3, ESPHome</p>
       </div>
-      <div class="log-item">
-        <div class="log-marker"><span></span></div>
-        <div class="log-text">Set up <strong>Tailscale subnet routing</strong> for remote access without opening a single port.</div>
-      </div>
-      <div class="log-item">
-        <div class="log-marker"><span></span></div>
-        <div class="log-text">Configured <strong>Pi-hole v6</strong> with custom blocklists and DoH-bypass rules.</div>
-      </div>
-      <div class="log-item">
-        <div class="log-marker"><span></span></div>
-        <div class="log-text">Gave every service its own name under a local <strong>.frank</strong> DNS convention.</div>
-      </div>
+    </article>
+    <div class="grid more">
+    <article class="card w-7" id="ephemeris">
+      <div class="card-head"><h3>Ephemeris</h3><span class="label">Node.js, three.js, Docker</span></div>
+      <div class="shots" id="shots"><img src="img/ephemeris.webp" width="1440" height="900" alt="Start page with a countdown and a 3D rocket"><img src="img/ephemeris-sun.webp" width="1440" height="900" alt="Page about the sun and space weather" hidden><img src="img/ephemeris-rockets.webp" width="1440" height="900" alt="Rockets side by side, drawn to scale" hidden></div>
+      <div class="choices" id="views" role="group" aria-label="Ephemeris pages"><button class="quiet" type="button" aria-pressed="true" data-de="Nächster Start">Next launch</button><button class="quiet" type="button" aria-pressed="false" data-de="Sonne">Sun</button><button class="quiet" type="button" aria-pressed="false" data-de="Raketen">Rockets</button></div>
+      <p class="lead" data-de="Mein Weltraum-Dashboard. Fällt eine Quelle aus, &lt;b&gt;zeigt die Seite trotzdem Daten&lt;/b&gt;">My space dashboard. When a source goes down, <b>the page still has data</b></p>
+      <p data-de="Es zählt bis zum nächsten Start herunter, verfolgt die ISS und zeigt Weltraumwetter, Rover und Satelliten. Der Server braucht keine npm-Pakete, speichert jede Quelle zwischen und hält ein knappes Stundenlimit ein.">It counts down to the next launch, follows the ISS and shows space weather, rovers and satellites. The server has no npm dependencies, caches every source on disk and stays inside a tight hourly API limit.</p>
+    </article>
+    <article class="card w-5" id="health">
+      <div class="card-head"><h3 data-de="Gesundheitsdaten für KI">Health data for AI</h3><span class="label">Python, MCP, OAuth</span></div>
+      <div class="answer" aria-live="polite"><p class="ask" data-de="Wie aktiv war ich gestern?">How active was I yesterday?</p><p class="reply" id="reply"></p><div id="data"></div></div>
+      <div class="choices" id="levels" role="group" aria-label="Access level"><button class="quiet" type="button" aria-pressed="false" data-de="Aus">Off</button><button class="quiet" type="button" aria-pressed="true" data-de="Tageswerte">Daily totals</button><button class="quiet" type="button" aria-pressed="false" data-de="Alle Details">Full detail</button></div>
+      <p class="label" data-de="Beispieldaten">Example data</p>
+      <p class="lead" data-de="Eine KI kann meine Fitnessdaten lesen, &lt;b&gt;aber nur, was ich erlaube&lt;/b&gt;">An AI can read my fitness data, <b>but only what I allow</b></p>
+      <p data-de="Jede Datenart hat eine eigene Freigabe und ein Zeitlimit. Der Zugriff ist nur lesend, und jede Abfrage wird protokolliert.">Each type of data has its own access level and time limit. Access is read-only and every request is logged.</p>
+    </article>
+    <article class="card w-5" id="sheets">
+      <div class="card-head"><h3 data-de="Lernzettel-Portal">Study sheet generator</h3><span class="label">n8n, Node.js, Python</span></div>
+      <img class="shot" src="img/study-sheet.webp" width="909" height="682" loading="lazy" alt="Worksheet on fractions">
+      <p class="lead" data-de="Fach und Thema hinein, &lt;b&gt;Lernzettel heraus&lt;/b&gt;">A subject and a topic in, <b>a study sheet out</b></p>
+      <p data-de="Formular und druckfertiges PDF stehen. Als letzter Schritt fehlt die Anbindung ans Sprachmodell.">The form and the print-ready PDF work. Connecting the language model is the last step.</p>
+    </article>
+    <article class="card w-7" id="essens-hub">
+      <div class="card-head"><h3>Essens-Hub</h3><span class="label">Node.js, SQLite, Docker</span></div>
+      <img class="shot" src="img/essens-hub.webp" width="1100" height="825" loading="lazy" alt="The wheel after a spin, showing pancakes">
+      <p class="lead" data-de="Niemand weiß, was es zu essen gibt, &lt;b&gt;also entscheidet das Rad&lt;/b&gt;">Nobody can decide what to eat, <b>so the wheel does</b></p>
+      <p data-de="Sammelt unsere Gerichte an einem Ort. Alle Daten bleiben im Heimnetz.">Keeps our dishes in one place. All data stays on the local network.</p>
+    </article>
     </div>
   </section>
 
-  <section id="focus">
-    <div class="section-head">
-      <span class="section-num mono">03</span>
-      <span class="section-title">Focus Areas</span>
-    </div>
-    <div class="focus-grid reveal">
-      <div class="focus-item">
-        <div class="focus-tag mono">01</div>
-        <div class="focus-title">Networking &amp; Infrastructure</div>
-        <div class="focus-desc">Subnetting, VLANs, self-hosted services, remote access design.</div>
+  <section id="homelab">
+    <h2 class="giant" style="--len:7">Homelab</h2>
+    <div class="lead-bar"><p class="lead" data-de="Ein Proxmox-Server im Haus, &lt;b&gt;den die ganze Familie nutzt&lt;/b&gt;">One Proxmox server in the house, <b>used by the whole family</b></p></div>
+    <div class="grid signal">
+      <div class="w-4">
+        <ul class="rows scenarios" id="scenarios"><li><button type="button" aria-pressed="true" data-de="Ich schaue im Zug nach den Paneelen">I check the panels from the train</button></li><li><button type="button" aria-pressed="false" data-de="Ein Laptop öffnet eine Seite voller Werbung">A laptop opens a page full of ads</button></li><li><button type="button" aria-pressed="false" data-de="Eine lokale Seite braucht ein Zertifikat">A local site needs a certificate</button></li><li><button type="button" aria-pressed="false" data-de="Ein Container hat ein Update">A container has an update</button></li><li><button type="button" aria-pressed="false" data-de="Das WLAN ist weg und ich muss aufstehen">The Wi-Fi is down and I have to get up</button></li></ul>
       </div>
-      <div class="focus-item">
-        <div class="focus-tag mono">02</div>
-        <div class="focus-title">Embedded Systems</div>
-        <div class="focus-desc">Arduino, sensor integration, hardware-software interfacing.</div>
-      </div>
-      <div class="focus-item">
-        <div class="focus-tag mono">03</div>
-        <div class="focus-title">Automation &amp; Scripting</div>
-        <div class="focus-desc">Python, systemd timers, workflow automation across services.</div>
-      </div>
-      <div class="focus-item">
-        <div class="focus-tag mono">04</div>
-        <div class="focus-title">Machine Learning</div>
-        <div class="focus-desc">Studying model architecture and transformers, working toward building my own.</div>
-      </div>
+      <div class="w-8 map" id="map"><svg aria-hidden="true"><path id="wire"/><path id="wireOn" pathLength="1"/><circle id="pulse" r="6"/></svg><button type="button" data-node="phone"><i></i><span data-de="Mein Handy">My phone</span></button><button type="button" data-node="tailscale"><i></i><span>Tailscale</span></button><button type="button" data-node="ha"><i></i><span>Home Assistant</span></button><button type="button" data-node="panels"><i></i><span data-de="Solaranlage">Solar tracker</span></button><button type="button" data-node="laptop"><i></i><span data-de="Ein Laptop">A laptop</span></button><button type="button" data-node="pihole"><i></i><span>Pi-hole</span></button><button type="button" data-node="proxy"><i></i><span data-de="Web-Proxy">Web proxy</span></button><button type="button" data-node="n8n"><i></i><span>n8n</span></button><button type="button" data-node="net"><i></i><span data-de="Das Internet">The internet</span></button><button type="button" data-node="cloud"><i></i><span>Nextcloud</span></button><button type="button" data-node="eph"><i></i><span>Ephemeris</span></button><button type="button" data-node="clock"><i></i><span data-de="Lichtwecker">Alarm clock</span></button><button type="button" data-node="me"><i></i><span data-de="Ich">Me</span></button><button type="button" data-node="agent"><i></i><span data-de="KI-Agent">AI agent</span></button><button type="button" data-node="arcane"><i></i><span>Arcane</span></button><button type="button" data-node="kuma"><i></i><span>Uptime Kuma</span></button></div>
+      <p class="lead w-8" id="step" aria-live="polite"></p>
+      <div class="w-4 go"><p class="action"><button class="pill" type="button" id="follow" data-de="Dem Signal folgen">Follow the signal</button><button class="round" type="button" data-for="follow" tabindex="-1" aria-hidden="true">→</button></p></div>
     </div>
   </section>
 
-  <section id="beyond">
-    <div class="section-head">
-      <span class="section-num mono">04</span>
-      <span class="section-title">Beyond the Terminal</span>
-    </div>
-    <div class="interests-row reveal">
-      <div class="interest-cell">
-        <div class="interest-title">Calisthenics</div>
-        <div class="interest-desc">Building strength at home, working through the fundamentals.</div>
-      </div>
-      <div class="interest-cell">
-        <div class="interest-title">3D Printing</div>
-        <div class="interest-desc">Creality Ender S1 Pro. Mostly functional prints and Gridfinity.</div>
-      </div>
-      <div class="interest-cell">
-        <div class="interest-title">Electronics</div>
-        <div class="interest-desc">Arduino builds, currently a solar-tracking system on a Mega 2560.</div>
-      </div>
+  <section id="move">
+    <p class="value huge" id="filesNote">74,318</p>
+    <canvas id="files" role="img" aria-label="74,318 dots, one per file, on two disks"></canvas>
+    <div class="grid">
+      <div class="w-7"><p class="lead" data-de="Jeder Punkt ist eine Datei. Alle sind auf eine neue Platte umgezogen, &lt;b&gt;und keine ging verloren&lt;/b&gt;">Every dot is one file. All of them moved to a new disk, <b>and not one got lost</b></p>
+        <p class="action"><button class="pill" type="button" id="again" data-de="Dateien umziehen">Move the files</button><button class="round" type="button" data-for="again" tabindex="-1" aria-hidden="true">→</button></p></div>
+      <div class="w-5"><p data-de="Unsere Fotos, Videos und Dokumente. Kopiert hat ein KI-Agent, und die Prüfung danach fand keinen Fehler.">Our photos, videos and documents. An AI agent ran the copy, and the check afterwards found no errors.</p>
+        <p class="soft" data-de="Eine ältere Platte war in derselben Woche am Sterben. Rund 40 GB konnte ich retten, 14 Fotos waren nicht mehr lesbar. Darum liegt ein NAS mit gespiegelten Platten auf der Werkbank.">An older disk was failing that same week. I got about 40 GB off it, but 14 photos could no longer be read. That is why a NAS with mirrored disks is on my workbench.</p></div>
     </div>
   </section>
 
-  <section id="intelligence">
-    <div class="section-head">
-      <span class="section-num mono">05</span>
-      <span class="section-title">Intelligence</span>
-    </div>
-    <div class="direction reveal">
-      <div class="direction-label mono">// every complex<br>// system starts<br>// as one node</div>
-      <p class="direction-text">
-        <span class="accent">AI is what pulls me in the most right now.</span> I'm working through how models actually function, not just how to use them, with the long-term goal of building my own. It's the direction I want my career to move toward.
-        <span class="sub">Claude is my daily driver for it, reading, testing ideas, and actually digging into how the internals work instead of just calling an API.</span>
-      </p>
+  <section id="agents">
+    <h2 class="giant" style="--len:7" data-de="Agenten">Agents</h2>
+    <div class="lead-bar"><p class="lead" data-de="17 KI-Agenten arbeiten für mich, &lt;b&gt;und ohne mein Ja wird nichts übernommen&lt;/b&gt;">17 AI agents work for me, <b>and nothing is merged without my yes</b></p></div>
+    <div class="roster" id="roster"><i id="ball" aria-hidden="true"></i><button type="button" data-job="Plans the day and hands each job to the right agent." data-job-de="Plant den Tag und gibt jede Aufgabe an den richtigen Agenten weiter.">Chief</button> <button type="button" data-job="Turns my ideas into small code changes that can be tested." data-job-de="Macht aus meinen Ideen kleine Codeänderungen, die man testen kann.">Tech Lead</button> <button type="button" data-job="Looks for mistakes that keep coming back and turns them into automatic checks." data-job-de="Sucht Fehler, die immer wiederkommen, und macht automatische Prüfungen daraus.">Code Gardener</button> <button type="button" data-job="Knows the wiring, the pins and the parts list." data-job-de="Kennt Verdrahtung, Pins und Teilelisten.">Maker</button> <button type="button" data-job="Finds 3D models and watches the printer." data-job-de="Findet 3D-Modelle und überwacht den Drucker.">Print Lab</button> <button type="button" data-job="Checks the server every morning and stays silent when all is well." data-job-de="Prüft jeden Morgen den Server und schweigt, wenn alles passt.">SysAdmin</button> <button type="button" data-job="Researches a question and answers in a few lines." data-job-de="Recherchiert Fragen und antwortet in wenigen Zeilen.">Scout</button> <button type="button" data-job="Collects ideas and writes the design rules for my apps." data-job-de="Sammelt Ideen und schreibt die Designregeln für meine Apps.">Designer</button> <button type="button" data-job="Keeps the notes about every project up to date." data-job-de="Hält die Notizen zu jedem Projekt aktuell.">Project Lead</button> <button type="button" data-job="Writes one report on science and AI every Sunday." data-job-de="Schreibt jeden Sonntag einen Bericht über Wissenschaft und KI.">Briefing</button> <button type="button" data-job="Makes a recipe from whatever is in the kitchen." data-job-de="Macht ein Rezept aus dem, was in der Küche ist.">Sous Chef</button> <button type="button" data-job="Looks after the other agents." data-job-de="Kümmert sich um die anderen Agenten.">Dr. Eggbot</button></div>
+    <p class="lead" id="job" aria-live="polite"></p>
+    <p class="soft" data-de="Das Team habe ich auf Grok Bot aufgebaut. Jeder Agent hat eine Aufgabe, eigene Werkzeuge und klare Grenzen. Sie schreiben einen großen Teil des Codes für diese Projekte. Ich entscheide, was gebaut wird, und teste es an der echten Hardware. Fünf weitere kümmern sich um Privates.">I set the team up on Grok Bot. Each agent has a job, its own tools and clear limits. They write much of the code for these projects. I decide what gets built and test it on the real hardware. Five more look after private things.</p>
+    <h3 class="title" data-de="Was der Server-Agent darf">What the server agent may do</h3>
+    <div class="grid">
+      <div class="card w-4"><h4 data-de="Von sich aus">On its own</h4><p data-de="Logs lesen, Dienste neu starten, Snapshots machen, Backups ausführen">Read logs, restart a service, take a snapshot, run backups</p></div>
+      <div class="card invert w-4"><h4 data-de="Nach meinem Ja">After I say yes</h4><p data-de="Updates installieren, Einstellungen ändern">Install updates, change settings</p></div>
+      <div class="card w-4"><h4 data-de="Nie">Never</h4><p data-de="Etwas löschen, sich als root anmelden, das Netzwerk umbauen">Delete anything, log in as root, touch the network</p></div>
     </div>
   </section>
 
-  <section id="now">
-    <div class="section-head">
-      <span class="section-num mono">06</span>
-      <span class="section-title">Currently Learning</span>
-    </div>
-    <ul class="now-list reveal">
-      <li class="now-item"><span>CS50 — Introduction to Programming with Python</span><span class="status mono">In progress</span></li>
-      <li class="now-item"><span>Networking fundamentals, as part of formal apprenticeship training</span><span class="status mono">Ongoing</span></li>
-      <li class="now-item"><span>Planning further certifications</span><span class="status mono">Upcoming</span></li>
+  <section id="next">
+    <h2 class="title" data-de="Auf der Werkbank">On the workbench</h2>
+    <ul class="rows plans">
+      <li><h3 data-de="Neues Heimnetz">A new home network</h3><p data-de="Die Hardware ist da. Smart-Home-Geräte und Gäste bekommen eigene Netze, damit eine billige Steckdose nie einen Laptop erreicht.">The hardware is here. Smart home devices and guests get networks of their own, so a cheap plug can never reach a laptop.</p></li>
+      <li><h3 data-de="Eigenes NAS">My own NAS</h3><p data-de="Speicher auf einem Raspberry Pi mit zwei gespiegelten Platten, getrennt vom Server.">Storage on a Raspberry Pi with two mirrored disks, separate from the server.</p></li>
+      <li><h3 data-de="Eine Indoor-Drohne">An indoor drone</h3><p data-de="Klein genug zum Lernen, mit ESP32 und gedrucktem Rahmen.">Small enough to learn on, with an ESP32 and a 3D-printed frame.</p></li>
+      <li><h3 data-de="Lokaler Sprachassistent">A local voice assistant</h3><p data-de="Steuert Home Assistant per Sprache, ohne etwas in die Cloud zu schicken.">Controls Home Assistant by voice, without sending anything to the cloud.</p></li>
     </ul>
   </section>
 
-</div>
-
-<footer id="contact">
-  <div class="wrap">
-    <div class="footer-top">
-      <div class="footer-title">Let's<br>talk.</div>
-      <div class="footer-cta">
-        <a href="https://github.com/Samuel-Frank-official" target="_blank" rel="noopener" class="dashed-cta">
-          GitHub
-          <span class="dashed-cta-arrow">
-            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </a>
-        <a href="https://github.com/Samuel-Frank-official/Samuel-Frank-official.github.io" target="_blank" rel="noopener" class="mono" style="font-size:12px;color:var(--dim);text-decoration:none;">View this page's source ↗</a>
+  <section id="about">
+    <div class="card invert me">
+      <h2 class="title" data-de="Ich will &lt;em&gt;in die KI&lt;/em&gt;">I want to work <em>in AI</em></h2>
+      <div class="grid">
+        <div class="w-7"><p class="lead" data-de="Ich lerne, wie Modelle innen funktionieren, &lt;b&gt;und will irgendwann mein eigenes bauen&lt;/b&gt;">I'm learning how models work on the inside, <b>and one day I want to build my own</b></p>
+          <p class="action"><a class="pill" href="https://github.com/Samuel-Frank-official" data-de="Mein GitHub öffnen">Open my GitHub</a><a class="round" href="https://github.com/Samuel-Frank-official" tabindex="-1" aria-hidden="true">→</a></p></div>
+        <div class="w-5"><p data-de="Ich mache eine Lehre in IT-Systemtechnik bei einem Logistikunternehmen und arbeite dort im Helpdesk und an der Infrastruktur.">I'm training as an IT systems technician at a logistics company, where I work on helpdesk and infrastructure.</p>
+          <p class="soft" data-de="Gerade arbeite ich CS50 Python durch und vertiefe mich in Netzwerktechnik. Abseits vom Bildschirm mache ich Calisthenics, 3D-Druck und Musik.">Right now I'm working through CS50's Introduction to Programming with Python and going deeper into networking. Away from the screen I do calisthenics, print parts in 3D and make music.</p></div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span>Samuel Frank — IT Systems Engineering</span>
-      <span>Building infrastructure, one container at a time.</span>
-    </div>
-  </div>
-</footer>
+  </section>
+  </main>
 
-<script>
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => { nav.classList.toggle('scrolled', window.scrollY > 20); });
+  <footer class="label"><span>Samuel Frank</span><a href="https://github.com/Samuel-Frank-official/Samuel-Frank-official.github.io" data-de="Quellcode dieser Seite">Source of this page</a></footer>
+</div>
+<nav class="dock" aria-label="Sections"><a href="#projects" data-de="Projekte">Projects</a><a href="#homelab">Homelab</a><a href="#agents" data-de="Agenten">Agents</a><a href="#about" data-de="Über mich">About</a></nav>
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // reveal on scroll
-  if(!reduceMotion){
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
-    }, { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  } else {
-    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-  }
-
-  // ---- full-hero halftone dot field, echoing the profile portrait ----
-  // Optimized: fixed dot budget regardless of screen size, dots pre-baked
-  // into a typed array once per resize, draws batched into a handful of
-  // fill() calls instead of one per dot, and the loop fully stops when the
-  // hero is off-screen or the tab is in the background.
-  const canvas = document.getElementById('dotfield');
-  const ctx = canvas.getContext('2d');
-  const hero = document.querySelector('.hero');
-
-  let w = 0, h = 0;
-  let dots = null;      // flat [px, py, base, px, py, base, ...]
-  let dotCount = 0;
-
-  let mouseX = -9999, mouseY = -9999;
-  let easedX = -9999, easedY = -9999;
-  let t = 0;
-  let lastTime = performance.now();
-  let heroVisible = true;
-  let pageVisible = true;
-  let loopRunning = false;
-
-  function buildDots(){
-    const targetCount = window.innerWidth < 640 ? 1200 : 2400;
-    const spacing = Math.max(15, Math.min(30, Math.sqrt((w * h) / targetCount)));
-    const cols = Math.ceil(w / spacing) + 1;
-    const rows = Math.ceil(h / spacing) + 1;
-
-    const cx = w * 0.5, cy = h * 0.46;
-    const maxDist = Math.hypot(w, h) * 0.62;
-
-    dots = new Float32Array(cols * rows * 3);
-    dotCount = 0;
-
-    for(let y = 0; y < rows; y++){
-      for(let x = 0; x < cols; x++){
-        const px = x * spacing + (y % 2 === 0 ? 0 : spacing / 2);
-        const py = y * spacing;
-        const dist = Math.hypot(px - cx, py - cy);
-        const v = 1 - Math.pow(Math.min(dist / maxDist, 1), 1.5);
-
-        const i = dotCount * 3;
-        dots[i] = px;
-        dots[i + 1] = py;
-        dots[i + 2] = 0.32 + 0.68 * v; // base brightness, precomputed
-        dotCount++;
-      }
-    }
-  }
-
-  let resizeTimer;
-  function resize(){
-    w = canvas.width = hero.offsetWidth;
-    h = canvas.height = hero.offsetHeight;
-    buildDots();
-  }
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 120);
-  });
-  resize();
-
-  hero.addEventListener('mousemove', (e) => {
-    const rect = hero.getBoundingClientRect();
-    mouseX = e.clientX - rect.left;
-    mouseY = e.clientY - rect.top;
-  }, { passive: true });
-  hero.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
-
-  // only spend cycles on this while it's actually visible
-  new IntersectionObserver((entries) => {
-    heroVisible = entries[0].isIntersecting;
-    if(heroVisible) startLoop();
-  }, { threshold: 0 }).observe(hero);
-
-  document.addEventListener('visibilitychange', () => {
-    pageVisible = !document.hidden;
-    if(pageVisible) startLoop();
-  });
-
-  const REACH = 150, REACH_SQ = REACH * REACH;
-  const BUCKETS = 6;
-  const buckets = Array.from({ length: BUCKETS }, () => []);
-
-  function draw(now){
-    if(!heroVisible || !pageVisible){ loopRunning = false; return; }
-
-    const dt = Math.min(now - lastTime, 50);
-    lastTime = now;
-    if(!reduceMotion) t += dt * 0.0009;
-
-    ctx.clearRect(0, 0, w, h);
-
-    if(easedX > -1000){
-      const glow = ctx.createRadialGradient(easedX, easedY, 0, easedX, easedY, 240);
-      glow.addColorStop(0, 'rgba(233,233,230,0.10)');
-      glow.addColorStop(1, 'rgba(233,233,230,0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-    }
-
-    for(let b = 0; b < BUCKETS; b++) buckets[b].length = 0;
-
-    for(let i = 0; i < dotCount; i++){
-      const o = i * 3;
-      const px = dots[o], py = dots[o + 1], base = dots[o + 2];
-
-      const shimmer = 0.55 + 0.45 * Math.sin(px * 0.02 + py * 0.02 + t);
-      let radius = 0.9 * base * shimmer;
-
-      const ddx = px - easedX, ddy = py - easedY;
-      const dsq = ddx * ddx + ddy * ddy;
-      if(dsq < REACH_SQ){
-        radius += (1 - Math.sqrt(dsq) / REACH) * 2.4;
-      }
-
-      if(radius < 0.18) continue;
-      radius = radius < 3 ? radius : 3;
-      const bi = radius >= 3.2 ? BUCKETS - 1 : Math.min(BUCKETS - 1, (radius / 3.2 * BUCKETS) | 0);
-      buckets[bi].push(px, py, radius);
-    }
-
-    for(let b = 0; b < BUCKETS; b++){
-      const arr = buckets[b];
-      if(arr.length === 0) continue;
-      const midRadius = ((b + 0.5) / BUCKETS) * 3.2;
-      const alpha = Math.min(0.85, 0.16 + midRadius * 0.3);
-      ctx.fillStyle = `rgba(233,233,230,${alpha.toFixed(3)})`;
-      ctx.beginPath();
-      for(let i = 0; i < arr.length; i += 3){
-        ctx.moveTo(arr[i] + arr[i + 2], arr[i + 1]);
-        ctx.arc(arr[i], arr[i + 1], arr[i + 2], 0, Math.PI * 2);
-      }
-      ctx.fill();
-    }
-
-    easedX += (mouseX - easedX) * 0.08;
-    easedY += (mouseY - easedY) * 0.08;
-
-    if(!reduceMotion){
-      requestAnimationFrame(draw);
-    } else {
-      loopRunning = false;
-    }
-  }
-
-  function startLoop(){
-    if(loopRunning) return;
-    loopRunning = true;
-    lastTime = performance.now();
-    requestAnimationFrame(draw);
-  }
-
-  startLoop();
-</script>
-
+<script src="js/print.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/light.js"></script>
+<script src="js/page.js"></script>
+<script src="js/house.js"></script>
 </body>
 </html>

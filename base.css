@@ -1,0 +1,114 @@
+/* Grundlage: Schriften, Werte, Bausteine. Pro Projekt nur --signal und die Texte ändern. */
+@font-face { font-family: "Inter Display"; font-weight: 400; font-display: swap; src: url("fonts/inter-display-regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter Display"; font-weight: 500; font-display: swap; src: url("fonts/inter-display-medium.woff2") format("woff2"); }
+@font-face { font-family: "Inter Display"; font-weight: 600; font-display: swap; src: url("fonts/inter-display-semibold.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+@font-face { font-family: "Ephemeris Dot"; font-display: swap; src: url("fonts/ephemeris-dot.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --bg: #0A0A0A;
+  --text: #F4F4F2;
+  --soft: #A3A3A0;                 /* Nebentext */
+  --mute: 52%;
+  --signal: #FF7A1A;               /* die eine Farbe des Projekts */
+
+  --sans: "Inter Display", ui-sans-serif, system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --dot: "Ephemeris Dot", ui-monospace, monospace;
+
+  --gap: 12px;
+  --gutter: clamp(18px, 5vw, 64px);
+  --round: 22px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-theme="light"] { color-scheme: light; --bg: #F4F4F2; --text: #0A0A0A; --soft: #5C5C58; --mute: 62%; }
+.invert { --bg: #F4F4F2; --text: #0A0A0A; --soft: #5C5C58; --mute: 62%; }
+[data-theme="light"] .invert { --bg: #0A0A0A; --text: #F4F4F2; --soft: #A3A3A0; --mute: 52%; }
+
+/* Abgeleitet: muss überall neu gerechnet werden, wo Grund und Text wechseln */
+:root, [data-theme], .invert {
+  --quiet: color-mix(in srgb, var(--text) var(--mute), var(--bg)); /* stumme Hälfte großer Sätze */
+  --line: color-mix(in srgb, var(--text) 16%, transparent);
+  --lift: color-mix(in srgb, var(--text) 5.5%, transparent);
+  --veil: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+canvas { display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.page { position: relative; max-width: 1440px; margin-inline: auto; padding: 0 var(--gutter) 64px; container-type: inline-size; }
+
+/* Navigation: schwebende Pille */
+.bar { position: sticky; top: 14px; z-index: 10; display: flex; align-items: center; gap: 2px; width: fit-content; height: 54px; margin: 14px auto 0; padding: 4px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.bar .brand { padding: 0 14px; font-weight: 500; letter-spacing: -.02em; text-decoration: none; }
+.bar a:not(.brand, .pill) { position: relative; padding: 8px 12px; color: var(--soft); font-size: .9375rem; text-decoration: none; }
+.bar a[aria-current] { color: var(--text) !important; }
+.bar a[aria-current]::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 34px; height: 14px; background: radial-gradient(50% 100% at 50% 100%, color-mix(in srgb, var(--text) 75%, transparent), transparent); transform: translateX(-50%); }
+.bar .pill { min-height: 44px; padding-inline: 18px; }
+
+/* Kopf A: Titel links, ein Objekt rechts */
+.hero { position: relative; display: grid; align-content: end; min-height: min(780px, calc(100svh - 80px)); padding-block: 48px 32px; }
+.hero-title { max-width: 12em; margin-block: 14px 24px; font-size: clamp(2.5rem, 8cqw, 7rem); font-weight: 500; line-height: .94; letter-spacing: -.055em; text-wrap: balance; }
+.hero-title em { font-family: var(--serif); font-weight: 400; letter-spacing: -.035em; }
+.hero-object { position: absolute; right: 0; bottom: 32px; width: 42cqw; height: 80%; }
+.scene { position: absolute; inset: -80px auto 0 50%; width: 100vw; height: calc(100% + 80px); transform: translateX(-50%); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .3) 28%, #000 56%); mask-image: linear-gradient(90deg, rgb(0 0 0 / .3) 28%, #000 56%); }
+.hero > :not(.scene, .hero-object) { position: relative; z-index: 1; }
+
+/* Kopf B: Riesenwort, Milchglas schiebt sich darüber. --len = Zahl der Buchstaben */
+.giant { font-size: min(17rem, calc(100cqw / (var(--len, 7) * .545 + .3))); font-weight: 600; line-height: .94; letter-spacing: -.055em; text-align: center; white-space: nowrap; padding-top: clamp(4px, 2vw, 28px); }
+.lead-bar { position: relative; min-height: 132px; margin-top: clamp(-88px, -6.4cqw, -18px); padding: 48px 28px 22px; border: 1px solid var(--line); border-radius: var(--round); background: linear-gradient(color-mix(in srgb, var(--bg) 12%, transparent), var(--veil) 52%); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+
+/* Leitsatz in Zweiton */
+.lead { color: var(--quiet); font: 400 clamp(1.25rem, 2.3vw, 2rem)/1.22 var(--dot); text-wrap: balance; }
+.lead b { color: var(--text); font-weight: 400; }
+
+/* Werte: Label in Inter, Zahl in Punktschrift */
+.label { color: var(--soft); font-size: .875rem; }
+.value { font: 400 clamp(1.75rem, 3.7vw, 3.375rem)/1 var(--dot); white-space: nowrap; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; margin-block: 32px; }
+
+/* Karten */
+.grid { display: grid; gap: var(--gap); margin-top: var(--gap); }
+.card { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 26px; border: 1px solid var(--line); border-radius: var(--round); background: linear-gradient(var(--lift), transparent 60%); }
+.card h2 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -.035em; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.card.invert { background: var(--bg); color: var(--text); }
+@media (min-width: 900px) {
+  .hero-title { max-width: 54cqw; }
+  .grid { grid-template-columns: repeat(12, 1fr); }
+  .w-4 { grid-column: span 4; } .w-5 { grid-column: span 5; } .w-7 { grid-column: span 7; } .w-8 { grid-column: span 8; } .w-12 { grid-column: span 12; }
+}
+
+.rows { list-style: none; padding: 0; }
+.rows li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+
+.card > .rows:first-child li:first-child { border: 0; }
+
+/* Handlung */
+.action { display: inline-flex; gap: 2px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding-inline: 26px; border: 0; border-radius: 99px; background: var(--text); color: var(--bg); font: 500 1rem/1 var(--sans); text-decoration: none; cursor: pointer; }
+.round { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--text); color: var(--bg); text-decoration: none; transition: transform .3s var(--ease); }
+.action:hover .round { transform: translateX(4px); }
+.quiet { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 18px; border: 1px solid var(--line); border-radius: 99px; background: none; color: inherit; font: 400 .9375rem/1 var(--sans); text-decoration: none; cursor: pointer; }
+.quiet:hover { border-color: var(--text); }
+:is(.pill, .quiet):disabled { opacity: .4; cursor: not-allowed; }
+
+/* Formular */
+.field { display: grid; gap: 6px; font-size: .875rem; color: var(--soft); }
+.field input, .field select, .field textarea { min-height: 46px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--text); font: 400 1rem/1.4 var(--sans); }
+.field input:focus { border-color: var(--text); }
+.field [aria-invalid="true"] { border-color: var(--signal); }
+
+@media (max-width: 639px) {
+  .bar a:not(.brand, .pill) { display: none; }
+  .card { padding: 20px; }
+  .hero { min-height: 0; padding-top: 0; }
+  .hero-object { position: relative; bottom: auto; order: -1; width: 100%; height: 40svh; }
+  .scene { height: 56svh; -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
