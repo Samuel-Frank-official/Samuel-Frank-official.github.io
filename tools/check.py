@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Fail if a known weed is back: star imports or semicolon one-liners in render/."""
+"""Fail if a known weed is back: star imports, semicolon one-liners, empty catch."""
 import ast
 import io
 import pathlib
+import re
 import subprocess
 import sys
 import tokenize
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+EMPTY_CATCH = re.compile(r"catch\s*(\([^)]*\))?\s*\{\s*\}")
 
 
 def fail(msg):
@@ -37,8 +39,22 @@ def check_python():
     return errors
 
 
+def check_js():
+    errors = 0
+    for path in sorted((ROOT / "js").glob("*.js")):
+        src = path.read_text()
+        rel = path.relative_to(ROOT)
+        for match in EMPTY_CATCH.finditer(src):
+            line = src.count("\n", 0, match.start()) + 1
+            errors += fail(f"{rel}:{line}: empty catch is not allowed")
+        checked = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+        if checked.returncode:
+            errors += fail(checked.stderr.strip() or f"{rel}: node --check failed")
+    return errors
+
+
 def main():
-    errors = check_python()
+    errors = check_python() + check_js()
     if errors:
         print(f"{errors} check(s) failed", file=sys.stderr)
         return 1
