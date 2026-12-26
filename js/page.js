@@ -247,10 +247,22 @@ function setLang(next) {
   $('lang').lang = lang === 'en' ? 'de' : 'en';
   onLang.forEach(fn => fn());
 }
+function readStoredLang() {
+  try {
+    return localStorage.getItem('lang');
+  } catch {
+    return null;
+  }
+}
+function writeStoredLang(value) {
+  try {
+    localStorage.setItem('lang', value);
+  } catch {
+    return;
+  }
+}
 $('lang').addEventListener('click', () => {
   setLang(lang === 'en' ? 'de' : 'en');
-  try { localStorage.setItem('lang', lang); } catch {}
+  writeStoredLang(lang);
 });
-let saved = null;
-try { saved = localStorage.getItem('lang'); } catch {}
-setLang(saved === 'de' ? 'de' : 'en');
+setLang(readStoredLang() === 'de' ? 'de' : 'en');
