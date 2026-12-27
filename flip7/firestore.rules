@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Flipbuch: Wer darf was?
+//   admin  alles eintragen und ändern
+//   view   Familie und Freunde: alles sehen, nichts ändern
+//   guest  Sitzungscode: nur diese eine Sitzung sehen
+// Die Rolle hängt am Code. Wird ein Code gelöscht, ist jeder mit diesem Code sofort draußen.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myCode() {
+      return get(/databases/$(database)/documents/access/$(request.auth.uid)).data.code;
+    }
+    function myCodeDoc() {
+      return get(/databases/$(database)/documents/codes/$(myCode())).data;
+    }
+    function isAdmin() {
+      return signedIn() && myCodeDoc().role == 'admin';
+    }
+    function isFamily() {
+      return signedIn() && myCodeDoc().role in ['admin', 'view'];
+    }
+    function isGuestOf(session) {
+      return signedIn() && myCodeDoc().role == 'guest' && myCodeDoc().session == session;
+    }
+    // Nur beim allerersten Einrichten wahr, danach nie wieder.
+    function firstSetup() {
+      return signedIn()
+        && !exists(/databases/$(database)/documents/app/setup)
+        && existsAfter(/databases/$(database)/documents/app/setup);
+    }
+
+    match /app/setup {
+      allow get: if true;
+      allow create: if signedIn()
+        && existsAfter(/databases/$(database)/documents/app/config);
+    }
+    match /app/config {
+      allow get: if isFamily();
+      allow create, update: if firstSetup() || isAdmin();
+    }
+
+    // Jedes Gerät merkt sich hier, mit welchem Code es drin ist.
+    match /access/{uid} {
+      allow get, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'at'])
+        && request.resource.data.code is string
+        && existsAfter(/databases/$(database)/documents/codes/$(request.resource.data.code));
+    }
+
+    // Einen Code kann man nur nachschlagen, wenn man ihn schon kennt. Auflisten dürfen ihn nur Admins.
+    match /codes/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if (firstSetup() || isAdmin())
+        && code.matches('^[A-Z0-9]{7,24}$')
+        && request.resource.data.role in ['admin', 'view', 'guest'];
+      allow update: if isAdmin() && request.resource.data.role == resource.data.role;
+      allow delete: if isAdmin() && code != myCode();
+    }
+
+    match /players/{id} {
+      allow read: if isFamily();
+      allow write: if isAdmin();
+    }
+    match /groups/{id} {
+      allow read: if isFamily();
+      allow write: if isAdmin();
+    }
+    match /sessions/{session} {
+      allow get: if isFamily() || isGuestOf(session);
+      allow list: if isFamily();
+      allow write: if isAdmin();
+    }
+    match /games/{id} {
+      allow get: if isFamily() || isGuestOf(resource.data.session);
+      allow list: if isFamily();
+      allow write: if isAdmin();
+    }
+  }
+}

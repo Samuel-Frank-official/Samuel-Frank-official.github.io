@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flipbuch, Punkte für Flip 7</title>
+<meta name="description" content="Punkte, Runden und Statistiken für unsere Flip-7-Abende.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFC21A">
+<meta property="og:title" content="Flipbuch">
+<meta property="og:description" content="Punkte live mitschauen. Code eingeben und los.">
+<meta property="og:image" content="https://samuel-frank-official.github.io/flip7/img/vorschau.jpg">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Flipbuch">
+<link rel="preload" href="fonts/boldonse.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="app"><p class="loading">Karten werden gemischt…</p></main>
+<nav id="nav" aria-label="Bereiche" hidden></nav>
+<dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite" hidden></div>
+<div id="rain" aria-hidden="true"></div>
+<noscript><p class="loading">Bitte JavaScript einschalten, sonst kann die App nicht zählen.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
