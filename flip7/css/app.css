@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-html { background: var(--ground); -webkit-text-size-adjust: 100%; transition: background .4s; }
+html { background: var(--ground); -webkit-text-size-adjust: 100%; }
 body { font: 400 1.0625rem/1.45 Outfit, system-ui, sans-serif; color: var(--on); min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }

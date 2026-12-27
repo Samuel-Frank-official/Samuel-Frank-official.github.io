@@ -1,5 +1,5 @@
 // Erst das Netz, sonst der letzte Stand. So läuft die App auch ohne Empfang weiter und bleibt trotzdem aktuell.
-const CACHE = 'flipbuch-1';
+const CACHE = 'flipbuch-2';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'fonts/boldonse.woff', 'fonts/outfit-400.woff', 'fonts/outfit-700.woff', 'img/icon-192.png',
   ...['app', 'ui', 'rules', 'stats', 'qr', 'config', 'store-firebase', 'store-demo'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
